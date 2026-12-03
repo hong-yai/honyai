@@ -1,11 +1,11 @@
 {
   "appId": "com.jhy.app",
-  "code": 1,
+  "code": 2,
   "versionName": "1.0",
-  "bundle": "bundle-1.zip",
-  "checksum": "42e96f8ff2b31e0cd6855b1d4ec81b28066466b237edb24e03d90e4d6f4331b9",
+  "bundle": "bundle-2.zip",
+  "checksum": "d1344799518b67ce227c6aad1e46756bfc5b3b203468ff077eacfaf5b67ed3e4",
   "minBuiltin": 1,
   "apk": "app.apk",
   "nativeKey": "254381c92ace16e1b2e7a80ad41d6e896b85d28e",
-  "builtAt": "2026-12-03T07:35:17.298Z"
+  "builtAt": "2026-12-03T08:09:54.284Z"
 }

@@ -1,6 +1,6 @@
 /* html2apk 離線快取（每次產生網頁版時自動重寫，請勿手動修改） */
-const CACHE = 'html2apk-9f84ae035692';
-const FILES = ["icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","index.html","manifest.webmanifest","offline-files/1173a94b5a-font.woff2","offline-files/4ddc62b06d-font.woff2","offline-files/63d0d31771-css2.css","offline-files/build-info.js","offline-files/d0629f047f-font.woff2","offline-files/save-state.js"];
+const CACHE = 'html2apk-dac5550d5095';
+const FILES = ["icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","index.html","manifest.webmanifest","offline-files/02b5f64dad-font.woff2","offline-files/b8e4855484-font.woff2","offline-files/bc531d4355-font.woff2","offline-files/build-info.js","offline-files/d249875bff-css2.css","offline-files/save-state.js"];
 
 // 第一次打開：把所有檔案存進手機，之後沒網路也能用
 self.addEventListener('install', (event) => {

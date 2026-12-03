@@ -13,7 +13,7 @@ window.addEventListener('load', function () { navigator.serviceWorker.register('
 <script src="offline-files/save-state.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>給你的聖誕樹</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="offline-files/63d0d31771-css2.css">
+<link rel="stylesheet" href="offline-files/d249875bff-css2.css">
 <style>
 /* 單一畫面：寫實聖誕樹畫在 canvas，文字與按鈕疊在上下 */
 :root { --night: #050a1c; --gold: #ffd77a; --rose: #ff6f91; --text: #fff4e0; color-scheme: dark }
@@ -98,24 +98,35 @@ function build() {
       b.fillStyle = c; b.beginPath(); b.moveTo(x, ty); b.lineTo(x - w, ty + h * .3); b.lineTo(x + w, ty + h * .3); b.fill();
       b.fillStyle = sc; b.beginPath(); b.moveTo(x, ty); b.lineTo(x - w * .6, ty + h * .18); b.quadraticCurveTo(x, ty + h * .1, x + w * .6, ty + h * .18); b.fill(); } };
   const forest = (y, hMin, hMax, gap, c, sc) => { for (let x = rand(-10, 0); x < W + 10; x += rand(gap * .6, gap * 1.3)) pine(x, y + rand(0, 6), rand(hMin, hMax), c, sc); };
-  // 雪地：三層起伏的雪丘，越前面越亮，每層上緣有一道月光反光
-  [[ground - 16, '#45479a', '#252866', 1.3, 0], [ground, '#9c9fe0', '#565ba6', 2.2, 1.9], [ground + 30, '#e4d8fb', '#7d76c0', 1.5, 3.4]].forEach(([y0, c1, c2, f, ph], i) => {
-    if (i === 1) forest(ground - 8, 22, 40, 14, '#2c2f6b', '#7d80c6'); // 遠方森林
-    if (i === 2) forest(ground + 8, 36, 60, 30, '#1e2155', '#b4b1ec'); // 中景森林
+  // 雪地：三層起伏的雪丘，月光下的雪是偏冷的灰藍白，越前面越亮，每層上緣有一道月光反光
+  [[ground - 16, '#4a5578', '#2c3556', 1.3, 0], [ground, '#8d9bbd', '#56638a', 2.2, 1.9], [ground + 30, '#eaf0f8', '#9aa7c6', 1.5, 3.4]].forEach(([y0, c1, c2, f, ph], i) => {
+    if (i === 1) forest(ground - 8, 22, 40, 14, '#2a3352', '#7d8aa8'); // 遠方森林
+    if (i === 2) forest(ground + 8, 36, 60, 30, '#1f2843', '#b8c3da'); // 中景森林
     const edge = x => y0 + Math.sin(x / W * Math.PI * f + ph) * (7 + i * 4);
     b.beginPath(); b.moveTo(0, H); for (let x = 0; x <= W; x += 4) b.lineTo(x, edge(x)); b.lineTo(W, H); b.closePath();
     g = b.createLinearGradient(0, y0 - 14, 0, H); g.addColorStop(0, c1); g.addColorStop(1, c2); b.fillStyle = g; b.fill();
     b.strokeStyle = `rgba(255,255,255,${.2 + i * .15})`; b.lineWidth = 1.5; b.beginPath(); for (let x = 0; x <= W; x += 4) b.lineTo(x, edge(x) + 1); b.stroke();
+    if (i) { b.save(); b.beginPath(); b.moveTo(0, H); for (let x = 0; x <= W; x += 4) b.lineTo(x, edge(x)); b.lineTo(W, H); b.clip(); // 雪面質感：風吹出的波紋（近大遠小，上緣受光、下緣背光）＋細顆粒＋左上月光的明暗
+      for (let n = 0; n < 14 * i; n++) { const y = rand(y0, H), k = (y - ground) / (H - ground), x = rand(0, W), rx = 60 + 160 * k; // 大片的雪堆起伏：受光面亮、背光面暗
+        for (const [dy, cl] of [[-.25, 'rgba(245,250,255,.16)'], [.25, 'rgba(40,55,100,.14)']]) { g = b.createRadialGradient(x, y + dy * rx * .3, 0, x, y + dy * rx * .3, rx);
+          g.addColorStop(0, cl); g.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = g; b.beginPath(); b.ellipse(x, y + dy * rx * .3, rx, rx * .3, 0, 0, 7); b.fill(); } }
+      for (let n = 0; n < 500 * i; n++) { const y = rand(y0 - 10, H), k = (y - ground) / (H - ground), x = rand(-20, W), L = 6 + 34 * k * rand(.4, 1), d = .6 + 2.2 * k, c = rand(-.15, .15) * L;
+        b.lineWidth = d; b.strokeStyle = `rgba(255,255,255,${.1 + .08 * k})`; b.beginPath(); b.moveTo(x, y); b.quadraticCurveTo(x + L / 2, y + c, x + L, y); b.stroke();
+        b.strokeStyle = `rgba(55,70,115,${.06 + .06 * k})`; b.beginPath(); b.moveTo(x, y + d); b.quadraticCurveTo(x + L / 2, y + c + d, x + L, y + d); b.stroke(); }
+      const nz = document.createElement('canvas'); nz.width = nz.height = 96; const nc = nz.getContext('2d'), im = nc.createImageData(96, 96);
+      for (let q = 0; q < im.data.length; q += 4) { const v = Math.random() < .5 ? 255 : 40; im.data[q] = im.data[q + 1] = v; im.data[q + 2] = v + 15; im.data[q + 3] = rand(0, 28); }
+      nc.putImageData(im, 0, 0); b.fillStyle = b.createPattern(nz, 'repeat'); b.fillRect(0, y0 - 20, W, H);
+      g = b.createRadialGradient(W * .1, ground, 0, W * .1, ground, W * 1.1); g.addColorStop(0, 'rgba(235,242,255,.22)'); g.addColorStop(1, 'rgba(20,30,60,.2)');
+      b.fillStyle = g; b.fillRect(0, y0 - 20, W, H); b.restore(); }
   });
-  for (let i = 0; i < 1200; i++) { b.fillStyle = Math.random() < .5 ? 'rgba(255,255,255,.22)' : 'rgba(30,45,90,.18)'; b.fillRect(rand(0, W), rand(ground - 10, H), 1.2, 1.2); } // 雪面顆粒
   g = b.createRadialGradient(cx + 12, base + 16, 0, cx + 12, base + 16, hw * 1.2); g.addColorStop(0, 'rgba(15,25,60,.55)'); g.addColorStop(1, 'rgba(15,25,60,0)');
   b.fillStyle = g; b.beginPath(); b.ellipse(cx + 12, base + 16, hw * 1.2, 14, 0, 0, 7); b.fill(); // 樹的影子
-  pine(W * .04, H * .9, H * .2, '#23275a', '#ddd6fb'); pine(W * .97, H * .93, H * .24, '#23275a', '#ddd6fb'); // 前景雪松
+  pine(W * .04, H * .9, H * .2, '#1c2440', '#e6ecf6'); pine(W * .97, H * .93, H * .24, '#1c2440', '#e6ecf6'); // 前景雪松
   g = b.createLinearGradient(0, ground - 50, 0, ground + 40); // 地平線上的薄霧
-  g.addColorStop(0, 'rgba(200,190,255,0)'); g.addColorStop(.5, 'rgba(215,200,255,.28)'); g.addColorStop(1, 'rgba(200,190,255,0)');
+  g.addColorStop(0, 'rgba(190,205,235,0)'); g.addColorStop(.5, 'rgba(200,212,240,.2)'); g.addColorStop(1, 'rgba(190,205,235,0)');
   b.fillStyle = g; b.fillRect(0, ground - 50, W, 90);
-  glints = Array.from({ length: 130 }, () => ({ x: rand(0, W), y: rand(ground - 8, H * .97), p: rand(0, 7), s: rand(.6, 1.6), h: rand(190, 330) | 0 }));
-  motes = Array.from({ length: 28 }, () => ({ x: rand(0, W), y: rand(ground - 40, H), r: rand(3, 9), v: rand(.08, .3), p: rand(0, 7), h: [280, 320, 200, 45][Math.random() * 4 | 0] }));
+  glints = Array.from({ length: 130 }, () => ({ x: rand(0, W), y: rand(ground - 8, H * .97), p: rand(0, 7), s: rand(.6, 1.6), h: rand(195, 215) | 0 }));
+  motes = Array.from({ length: 28 }, () => ({ x: rand(0, W), y: rand(ground - 40, H), r: rand(3, 9), v: rand(.08, .3), p: rand(0, 7), h: [205, 215, 195, 45][Math.random() * 4 | 0] }));
   g = b.createRadialGradient(cx, base, 0, cx, base, hw * 1.6); g.addColorStop(0, 'rgba(255,190,90,.35)'); g.addColorStop(1, 'rgba(255,190,90,0)');
   b.fillStyle = g; b.fillRect(0, 0, W, H); // 樹燈映在雪上的暖光
 
@@ -255,9 +266,10 @@ function danceRaw(d, tt) { const H = hugRaw(tt), q = (a, b) => sm3(clamp((d - a)
 function walkRaw(face, B, ph, A, tt) { const br = .01 * Math.sin(tt * 1.3);
   return fk(B, face, { lean: .03 * A + br, hd: 0, legs: [[.4 * A * Math.sin(ph), A * .7 * Math.max(0, Math.cos(ph)) + .05], [-.4 * A * Math.sin(ph), A * .7 * Math.max(0, -Math.cos(ph)) + .05]],
     arms: [{ ap: -.35 * A * Math.sin(ph) + .05, ab: .14, el: .25 }, { ap: .35 * A * Math.sin(ph) + .05, ab: .14, el: .25 }] }); }
+const X0 = () => Math.max(1.15, (innerWidth * .48 - 26) / (innerHeight * .1)), walkD = () => 3.4 + (X0() - 1.15) * 2.2; // 一開始兩人站在畫面最左右兩側，距離越遠走越久
 function couplePose3() { // 依互動狀態回傳兩人的關節位置
-  const tt = t, s = hugStart ? t - hugStart : 0, D = 3.4, p = clamp(s / D), e = sm3(p), A = Math.min(1, p * 5, (1 - p) * 5);
-  const x0 = 1.15, x1 = .2, xW = -x0 + (x0 - x1) * e, xM = x0 - (x0 - x1) * e, ph = (xW + x0) / .36 * Math.PI;
+  const tt = t, s = hugStart ? t - hugStart : 0, D = walkD(), p = clamp(s / D), e = sm3(p), A = Math.min(1, p * 5, (1 - p) * 5);
+  const x0 = X0(), x1 = .2, xW = -x0 + (x0 - x1) * e, xM = x0 - (x0 - x1) * e, ph = (xW + x0) / .36 * Math.PI;
   let W = { x: xW, z: 0, r: walkRaw(1, BW, ph, A, tt) }, M = { x: xM, z: 0, r: walkRaw(-1, BM, ph, A, tt + 1) };
   const hg = hugStart ? sm3(clamp((s - D + .3) / 1)) : 0, HG = hugRaw(tt);
   if (hg) { W.r = lerpA(W.r, HG.W.r, hg); M.r = lerpA(M.r, HG.M.r, hg); }
@@ -391,6 +403,11 @@ function drawCouple() {
       c.restore();
     } });
     parts.push({ z: -9, draw: () => { c.fillStyle = 'rgba(30,20,70,.28)'; c.beginPath(); c.ellipse(ph[0], fy - by * 0 + 2 * u, S * .14, S * .025, 0, 0, 7); c.fill(); } }); // 影子
+    for (const i of [0, 1]) { const k = who + i, down = J[15 + i][1] < .07 * h, f = mid(P[17 + i], P[19 + i]); // 腳踩下去留腳印，抬起來踢起一點雪
+      const hl = P[17 + i], to = P[19 + i];
+      if (down && !planted[k]) prints.push({ x: f[0], y: f[1] + S * .012, L: Math.max(S * .07, Math.abs(to[0] - hl[0]) * 1.1), dir: Math.sign(to[0] - hl[0]) || 1, w: S * (who === 'M' ? .03 : .024), life: 1 });
+      if (!down && planted[k]) for (let n = 0; n < 9; n++) snow.push({ ...flake(f[1]), x: f[0] + rand(-4, 4), vx: rand(-45, 45), vy: rand(-110, -50), r: rand(.8, 1.8), ly: f[1] + S * rand(0, .03), tmp: 1 });
+      planted[k] = down; }
     if (who === 'W') coupleScr = { ...(coupleScr || {}), xW: ph[0] }; else coupleScr = { ...(coupleScr || {}), xM: ph[0], top: pe[1] - S * .16 };
   }
   parts.sort((p, q) => p.z - q.z).forEach(p => p.draw());
@@ -400,8 +417,8 @@ function drawCouple() {
   ctx.save(); ctx.globalAlpha = a;
   if (!hugStart) { const k = .5 + .5 * Math.sin(t * 2.5); heart((xW + xM) / 2, fy - 85 * u - k * 4 * u, 6 * u, `rgba(255,110,150,${.35 + .4 * k})`); } // 提示：中間跳動的小愛心
   else {
-    if (!danceStart && s > 4.6) { const k = .5 + .5 * Math.sin(t * 3); ctx.fillStyle = `rgba(255,220,160,${.4 + .5 * k})`; ctx.font = `${16 * u}px serif`; ctx.textAlign = 'center'; ctx.fillText('♪', cx + 30 * u, top - 10 * u - k * 3 * u); ctx.textAlign = 'start'; } // 提示：再點一次會跳舞
-    const q = ((s - 4.2) % 3.5) / 2.5; if (q > 0 && q < 1) heart(cx, top - 15 * u - q * 45 * u, (6 + q * 6) * u, `rgba(255,90,130,${Math.sin(Math.PI * q)})`); } // 相擁後冒出的愛心
+    if (!danceStart && s > walkD() + 1.2) { const k = .5 + .5 * Math.sin(t * 3); ctx.fillStyle = `rgba(255,220,160,${.4 + .5 * k})`; ctx.font = `${16 * u}px serif`; ctx.textAlign = 'center'; ctx.fillText('♪', cx + 30 * u, top - 10 * u - k * 3 * u); ctx.textAlign = 'start'; } // 提示：再點一次會跳舞
+    const q = ((s - walkD() - .8) % 3.5) / 2.5; if (q > 0 && q < 1) heart(cx, top - 15 * u - q * 45 * u, (6 + q * 6) * u, `rgba(255,90,130,${Math.sin(Math.PI * q)})`); } // 相擁後冒出的愛心
   ctx.restore();
 }
 function heart(x, y, s, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y + s * .9);
@@ -435,6 +452,29 @@ function layoutHeart() {
   }
 }
 
+// 雪的物理：重力被空氣阻力抵消到終端速度（大片落得快），陣風慢慢變化；落到雪地上就停住，慢慢和雪地融成一片
+// 人物腳印會被雪慢慢填平；手指在畫面上劃過，附近的雪花會被帶著飛
+let wind = 0, last2 = null; const settled = [], prints = [], planted = {};
+const flake = y => { const r = rand(.6, 2.4); return { x: rand(0, W), y, vx: 0, vy: 20, r, p: rand(0, 7), ly: T.base + 10 + (H - T.base - 10) * clamp((r - .6) / 1.8 + rand(-.25, .25)) }; };
+function snowStep(dt) {
+  wind = (Math.sin(t * .23) + .5 * Math.sin(t * .71 + 1)) * 14;
+  for (let i = snow.length - 1; i >= 0; i--) { const f = snow[i], k = 2.2 / f.r ** .5, vt = 18 + 16 * f.r;
+    f.vx += (wind + 10 * Math.sin(t * 1.7 + f.p) - f.vx) * k * dt; f.vy += f.vy < vt ? 160 * dt : (vt - f.vy) * k * dt; // 重力加速到終端速度
+    f.x += f.vx * dt; f.y += f.vy * dt; if (f.x < -5) f.x += W + 10; if (f.x > W + 5) f.x -= W + 10;
+    if (f.y >= f.ly && f.vy > 0) { settled.push({ x: f.x, y: f.ly, r: f.r, life: 1 }); if (settled.length > 500) settled.shift();
+      if (f.tmp) snow.splice(i, 1); else Object.assign(f, flake(-5)); } }
+  for (const a of [settled, prints]) for (let i = a.length - 1; i >= 0; i--) if ((a[i].life -= dt / (a === prints ? 45 : 20)) <= 0) a.splice(i, 1);
+}
+function drawPrints() { for (const q of prints) { // 鞋印：前掌＋鞋跟兩個凹陷，裡面是陰影、下緣是被擠高的雪反光
+  const a = Math.min(1, q.life * 1.6), h = q.w * .6;
+  for (const [dx, rx] of [[.18, .3], [-.3, .16]]) { const x = q.x + q.dir * dx * q.L, r = rx * q.L;
+    ctx.fillStyle = `rgba(245,240,255,${.75 * a})`; ctx.beginPath(); ctx.ellipse(x, q.y + h * .35, r * 1.15, h * 1.15, 0, 0, 7); ctx.fill(); // 隆起的雪
+    const g = ctx.createRadialGradient(x, q.y - h * .4, 0, x, q.y, r); g.addColorStop(0, `rgba(38,50,90,${.75 * a})`); g.addColorStop(1, `rgba(95,110,155,${.5 * a})`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, q.y, r, h, 0, 0, 7); ctx.fill(); } }
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; for (const q of settled) { ctx.globalAlpha = q.life; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; } // 腳印和落地的雪畫在人物後面
+cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons) return last2 = null; if (last2) { const vx = (e.clientX - last2[0]) * 30, vy = (e.clientY - last2[1]) * 30; // 手指劃過：把附近的雪花帶走
+  for (const f of snow) { const d = Math.hypot(f.x - e.clientX, f.y - e.clientY); if (d < 70) { const m = (1 - d / 70) * .5; f.vx += vx * m; f.vy += vy * m; } } } last2 = [e.clientX, e.clientY]; });
+addEventListener('pointerup', () => last2 = null);
 function firework(x, y) {
   const h = rand(0, 360);
   for (let i = 0; i < 90; i++) { const a = rand(0, 7), v = rand(1, 5);
@@ -474,7 +514,7 @@ cv.addEventListener('pointerdown', e => { const m = moon(), c = coupleScr;
   if (!wantHeart && t > 4.7 && Math.hypot(e.clientX - T.cx, e.clientY - T.top + 4) < 36) { openCard(); return; } // 點樹頂星星：打開小卡
   const onC = c && !wantHeart && e.clientY > c.top - 20 * c.u && e.clientY < c.fy + 15 * c.u && e.clientX > Math.min(c.xW, c.xM) - 30 * c.u && e.clientX < Math.max(c.xW, c.xM) + 30 * c.u;
   if (onC && !hugStart && t > 5) { hugStart = t; return; } // 點人物：走向對方相擁
-  if (onC && hugStart && !danceStart && t - hugStart > 4.4) { danceStart = t; danceMusic(); return; } // 再點一次：跳慢舞
+  if (onC && hugStart && !danceStart && t - hugStart > walkD() + 1) { danceStart = t; danceMusic(); return; } // 再點一次：跳慢舞
   if (Math.hypot(e.clientX - m.x, e.clientY - m.y) < m.r * 2.2 || wantHeart) wantHeart = !wantHeart; else firework(e.clientX, e.clientY); });
 // 左上角的月亮（聖誕節當天的真實月相）：點它打開／關上愛心告白
 const moon = () => ({ x: W * .16, y: H * .17, r: Math.min(W, H) * .07 });
@@ -500,7 +540,7 @@ function frame() {
     const r = o.r * back(q), g = ctx.createRadialGradient(o.x - r * .35, o.y - r * .35, r * .1, o.x, o.y, r);
     g.addColorStop(0, o.c[1]); g.addColorStop(.45, o.c[0]); g.addColorStop(1, '#000'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(o.x - r * .35, o.y - r * .4, r * .18, 0, 7); ctx.fill(); }
-  drawGifts(); drawCouple();
+  drawGifts(); drawPrints(); drawCouple();
   ctx.globalCompositeOperation = 'lighter';
 
   for (const m of motes) { // 從雪地緩緩飄起的柔光
@@ -508,8 +548,8 @@ function frame() {
     const a = .55 * (.6 + .4 * Math.sin(t * 1.2 + m.p)), g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
     g.addColorStop(0, `hsla(${m.h},100%,85%,${a})`); g.addColorStop(1, `hsla(${m.h},100%,70%,0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 7); ctx.fill(); }
   for (const k of glints) { const a = Math.max(0, Math.sin(t * 1.5 + k.p)) ** 12, L = 4 * k.s * a; if (a < .05) continue; // 雪地上一閃一閃的彩色雪晶
-    ctx.fillStyle = `hsla(${k.h},100%,80%,${a * .35})`; ctx.beginPath(); ctx.arc(k.x, k.y, L * .8, 0, 7); ctx.fill();
-    ctx.strokeStyle = `hsla(${k.h},100%,92%,${a})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(k.x - L, k.y); ctx.lineTo(k.x + L, k.y); ctx.moveTo(k.x, k.y - L); ctx.lineTo(k.x, k.y + L); ctx.stroke(); }
+    ctx.fillStyle = `hsla(${k.h},60%,88%,${a * .3})`; ctx.beginPath(); ctx.arc(k.x, k.y, L * .8, 0, 7); ctx.fill();
+    ctx.strokeStyle = `hsla(${k.h},40%,96%,${a})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(k.x - L, k.y); ctx.lineTo(k.x + L, k.y); ctx.moveTo(k.x, k.y - L); ctx.lineTo(k.x, k.y + L); ctx.stroke(); }
   for (const [i, l] of lights.entries()) { // 燈泡光暈
     if (t < 4.6 + i * .03) continue;
     const on = .5 + .5 * Math.sin(t * 2.5 + l.p), r = 14 * (.6 + on * .6), a = (l.front ? 1 : .35) * (.4 + on * .6);
@@ -537,8 +577,8 @@ function frame() {
   ctx.globalCompositeOperation = 'source-over';
 
   ctx.fillStyle = 'rgba(255,255,255,.85)';
-  for (const f of snow) { f.y += f.v; f.x += Math.sin(t + f.r * 3) * .3; if (f.y > H) { f.y = -5; f.x = rand(0, W); }
-    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+  snowStep(dt);
+  for (const f of snow) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
 
   if (heartOn > 0) { // 愛心告白：月光擴散、場景淡出，字沿愛心外框一個個描出來再填滿；關閉時倒著播
     const e = clamp(heartOn * 3), fade = e * e * (3 - 2 * e), m = moon(), hy = H * .46;
@@ -562,7 +602,7 @@ function frame() {
 }
 
 build(); addEventListener('resize', build);
-for (let i = 0; i < 110; i++) snow.push({ x: rand(0, W), y: rand(0, H), v: rand(.4, 1.4), r: rand(.6, 2.4) });
+for (let i = 0; i < 110; i++) snow.push(flake(rand(0, H)));
 document.fonts?.ready.then(layoutHeart);
 frame();
 </script>
