@@ -13,7 +13,7 @@ window.addEventListener('load', function () { navigator.serviceWorker.register('
 <script src="offline-files/save-state.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>給你的聖誕樹</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="offline-files/d249875bff-css2.css">
+<link rel="stylesheet" href="offline-files/62b7e0e786-css2.css">
 <style>
 /* 單一畫面：寫實聖誕樹畫在 canvas，文字與按鈕疊在上下 */
 :root { --night: #050a1c; --gold: #ffd77a; --rose: #ff6f91; --text: #fff4e0; color-scheme: dark }
@@ -432,15 +432,24 @@ function starShape(x, y, R) {
 
 // 多國語言「我愛你」排成的愛心
 function layoutHeart() {
-  words = []; const hx = W / 2, hy = H * .46, s = Math.min(W * .42, H * .26), dpr = Math.min(devicePixelRatio, 2);
-  const inside = (x, y) => { const a = (x - hx) / s, c = -(y - hy) / s + .25; return (a * a + c * c - 1) ** 3 - a * a * c ** 3 < 0; };
+  words = []; const hx = W / 2, hy = H * .46, s = Math.min(W * .4, H * .25), dpr = Math.min(devicePixelRatio, 2);
+  const k = s * 1.18 / 16, hp = new Path2D(), hc = document.createElement('canvas').getContext('2d'); // 經典愛心曲線：兩個圓弧的頂、中間有明顯凹口、底下是尖的
+  for (let a = 0; a < 6.3; a += .02) hp.lineTo(hx + 16 * Math.sin(a) ** 3 * k, hy - 2 * k - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * k);
+  const inside = (x, y) => hc.isPointInPath(hp, x, y);
   let n = 0;
-  for (let y = hy - s * 1.1; y < hy + s * 1.3; y += 19) for (let x = hx - s * 1.3; x < hx + s * 1.3;) {
-    const w = LOVE[n % LOVE.length], size = 11 + (n % 3) * 2, font = `600 ${size}px "Noto Serif TC", serif`;
-    ctx.font = font; const tw = ctx.measureText(w).width;
-    if (!(inside(x, y) && inside(x + tw, y))) { x += 6; continue; }
+  const fonts = [10.5, 12.5, 14].map(z => `600 ${z}px "Noto Serif TC", serif`), meas = (w, i) => (ctx.font = fonts[i], ctx.measureText(w).width);
+  for (let y = hy - 17 * k; y < hy + 16 * k; y += 13.5) { // 每一行先找出在愛心裡的區段（頂端凹口那幾行是左右兩段），再把字排滿、左右對齊貼著外框
+    const segs = []; let a0 = null;
+    for (let x = hx - 18 * k; x <= hx + 18 * k; x += 2) { const ok = inside(x, y - 2) && inside(x, y + 2); if (ok && a0 === null) a0 = x; if (!ok && a0 !== null) { segs.push([a0, x]); a0 = null; } }
+    for (const [xa, xb] of segs) { const row = []; let used = 0; n += 5; // 每段換個起點，上下行才不會一直重複同樣的字
+      for (let tries = 0; tries < LOVE.length * 2 && xb - xa - used > 12; tries++) { const w = LOVE[n % LOVE.length], fi = n % 3, tw = meas(w, fi), need = used + (row.length ? 4 : 0) + tw;
+        n++; if (need <= xb - xa) { row.push({ w, fi, tw }); used = need; } } // 放不下就換下一個比較短的字，盡量把整行排滿
+      if (!row.length) for (let m = Math.floor((xb - xa + 4) / 16); m > 0; m--) { row.push({ w: '♥', fi: 1, tw: meas('♥', 1) }); used += (row.length > 1 ? 4 : 0) + row[row.length - 1].tw; } // 愛心尖端太窄放不下字，就用小愛心補滿
+      const gap = row.length > 1 ? (xb - xa - used) / (row.length - 1) + 4 : 0; let x = row.length > 1 ? xa : xa + (xb - xa - used) / 2;
+      for (const { w, fi, tw } of row) { place(w, fi, tw, x, y); x += tw + gap; } } }
+  function place(w, fi, tw, x, y) { const size = [10.5, 12.5, 14][fi], font = fonts[fi];
     // 出現順序：先沿著愛心外框從頂端凹口順時針描一圈，再往中心填滿
-    const cx = x + tw / 2, ang = (Math.atan2(cx - hx, hy - s * .25 - y) + 2 * Math.PI) % (2 * Math.PI) / (2 * Math.PI);
+    const cx = x + tw / 2, ang = (Math.atan2(cx - hx, hy - 7 * k - y) + 2 * Math.PI) % (2 * Math.PI) / (2 * Math.PI);
     const reach = px => { let lo = 0, hi = 3; for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; inside(hx + (px - hx) * m, hy + (y - hy) * m) ? lo = m : hi = m; } return lo; };
     const edge = Math.min(1, 1 / Math.min(reach(x), reach(cx), reach(x + tw))); // 1 = 貼著外框，0 = 在中心
     // 每個字預先畫成小圖，動畫時只要貼圖，手機才順
@@ -448,7 +457,6 @@ function layoutHeart() {
     spr.width = Math.ceil(tw * dpr) + 2; spr.height = Math.ceil(sh * dpr); sc.scale(dpr, dpr);
     sc.font = font; sc.textBaseline = 'middle'; sc.fillStyle = w === '我愛你' ? '#ffd77a' : '#ff5c80'; sc.fillText(w, 0, sh / 2);
     words.push({ spr, x, y, tw, sh, p: rand(0, 7), d: edge > .8 ? ang * .45 : .45 + (1 - edge) * .4 + rand(0, .05) });
-    n++; x += tw + 10;
   }
 }
 
